@@ -49,7 +49,6 @@ def opening():
     # the user shouldnt be able two write letters     
 
 def main():
-    global quit
     global result
     #opening()
     #Shuffle()
@@ -178,7 +177,6 @@ def checkA_dealer():
         dealerbust()
         return
 
-    stay()
 
 
 
@@ -320,7 +318,7 @@ def stay():
     global dealer_A
 
     #keep doing this untill dealer total is bigger then 17 or the players total
-    while dealer_total < 17:
+    while dealer_total < 17 and game_status==1:
         
         dealer_cards.append(random.choice(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']))
         
@@ -339,7 +337,7 @@ def stay():
     
 
     #if it passed the loop then it is either bigger then 17 or bigger then players total
-    if dealer_total == player_total:
+    if dealer_total == player_total and game_status == 1:
         draw()
         return
 
@@ -413,6 +411,14 @@ def DealCards():
     player_total = int(player_cards_value[1]) + int(player_cards_value[0])
     dealer_total = int(dealer_cards_value[1]) + int(dealer_cards_value[0]) 
 
+    if player_total > 21:
+        player_total -= 10
+        player_A -= 1
+
+    if dealer_total > 21:
+        dealer_total -= 10
+        dealer_A -= 1
+
     #show the cards after total is calculated
     print("Your cards are: ", str(player_cards[0]), str(player_cards[1]), end="", flush=True)
     print("                  total: ",str(player_total),flush=True) 
@@ -423,7 +429,8 @@ def DealCards():
 
     if player_total==21 and dealer_total==21:
         result = "BJD"
-
+        return
+    
     # check for blackjack
     if player_total == 21:
         result = "BJW"   
@@ -434,19 +441,7 @@ def DealCards():
     
 
 
-# test() jumpstarts the program so you dont waste time
-def quickstart():
-    while True:
-        DealCards()
-        if result == "BJW":
-            blackjack_win()
-        elif result == "BJL":
-            blackjack_loss()    
-        else:
-            while game_status == 1:
-                askhitstay()
 
-        anotherround()  
 
 
 
