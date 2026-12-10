@@ -18,9 +18,8 @@ import sys
 
 # debug notes
 #   after bj win program asks hit or stay 
-
-
-
+game_status = 0
+result = ""
 user_choice = ""
 
 player_A = 0
@@ -35,8 +34,7 @@ dealer_cards_value = []
 dealer_total = 0
 player_total = 0
 
-hit_count = 0
-dealer_draw_count = 0
+
 
 def opening():
     print("")
@@ -51,11 +49,27 @@ def opening():
     # the user shouldnt be able two write letters     
 
 def main():
-    opening()
-    Shuffle()
-    DealCards() #after DealCards it gets in a loop and continues inside functions
-    #After this will ask hit or stay then program is looped in functions untill
-    
+    global quit
+    global result
+    #opening()
+    #Shuffle()
+    while True:
+        DealCards()
+        if result == "BJW":
+            blackjack_win()
+            anotherround()
+        elif result == "BJL":
+            blackjack_loss()
+            anotherround()  
+        elif result == "BJD":
+            draw()
+            anotherround()
+        else:
+            while game_status == 1:
+                askhitstay()
+
+            anotherround()    
+
 def Shuffle():
     
     print("Shuffling cards")
@@ -73,23 +87,22 @@ def Reset():
     global dealer_total
     global dealer_A
     global dealer_cards_value
-    global dealer_draw_count
     global user_choice
-    global hit_count
+    global game_status
+    global result
 
+    game_status = 0
+    result = ""
     player_total = 0
     dealer_total = 0
     player_A = 0
     dealer_A = 0
-    hit_count = 0
-    dealer_draw_count = 0
     user_choice = ""
     player_cards_value.clear()
     dealer_cards_value.clear()
     player_cards.clear()
     dealer_cards.clear()
 
-    anotherround()
 
 def anotherround():
     global user_choice
@@ -102,8 +115,6 @@ def anotherround():
             break
         print("please print q or c") 
 
-    if user_choice == "c":   
-        DealCards()
 
     if user_choice == "q":
         boldprint("Thank you for playing.")
@@ -112,6 +123,7 @@ def anotherround():
 
 def askhitstay():
     global hit_count
+    global result
 
     while True:
         user_choice = input("type h to hit,type s to stay: ").strip().lower()
@@ -122,15 +134,12 @@ def askhitstay():
 
     if user_choice == "h":
         hit()
+        return 
         
     if user_choice == "s":
         stay()
+        return
     
-    
-    if user_choice != "h" or "s":
-        print()
-        print("please type h or s and then press enter")
-        askhitstay()
 
 
 
@@ -151,8 +160,8 @@ def checkA_player():
     #checks for bust
     if player_total > 21:
         playerbust()
+        return
     
-    askhitstay()
 
 def checkA_dealer():
     global dealer_A
@@ -167,9 +176,10 @@ def checkA_dealer():
     # Checks for bust 
     if dealer_total > 21:
         dealerbust()
-    
-    win()
-    Reset()
+        return
+
+    stay()
+
 
 
 
@@ -191,7 +201,7 @@ def ShowAllCards():
     time.sleep(1)
     for _ in player_cards:
         print(str(_), " " , end="", flush = True)
-        time.sleep(0.5) 
+        time.sleep(0.3) 
 
     print("                total: ",str(player_total))  
     print()
@@ -200,7 +210,7 @@ def ShowAllCards():
     time.sleep(1)
     for _ in dealer_cards:
         print(str(_), " " , end="", flush = True)
-        time.sleep(0.5)    
+        time.sleep(0.3)    
     print("                total: ",str(dealer_total))
     print()       
 
@@ -212,7 +222,7 @@ def blackjack_loss():
     boldprint("You Lose.")
     Reset() 
     
-def blackjack_win():
+def blackjack_win():   
     ShowAllCards()
     boldgreenprint("*****BLACKJACK*****") 
     time.sleep(1)
@@ -230,6 +240,12 @@ def loss():
     boldredprint("*****You Lose.*****")   
     Reset() 
 
+def draw():
+    ShowAllCards()
+    boldprint("*******Draw*******")
+    Reset() 
+
+
 # style dealer bust and player bust    
 def dealerbust():
     ShowAllCards()
@@ -240,13 +256,13 @@ def dealerbust():
     Reset() 
     
 def playerbust():
+    print() 
+    ShowAllCards()    
     print("")
     boldredprint("*****BUST*****")     
     time.sleep(1)
     print("")
     boldprint("You Lose.")
-    print("dealers total was: ", dealer_total)   
-    print("your total was: ", player_total) 
     Reset() 
 
         
@@ -256,82 +272,84 @@ def playerbust():
 
 def hit():
     global player_total
-    global hit_count
     global player_A
 
-    # defined variable to be able to use the function many times
-    hit_count += 1
+    
 
     #pick card and add
     player_cards.append(random.choice(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']))        
     #check cards value
-    if player_cards[int(hit_count) + 1] in ['K', 'Q', 'J']:
+    if player_cards[-1] in ['K', 'Q', 'J']:
         player_cards_value.append('10')
-    elif player_cards[int(hit_count) + 1] in ['A']:
+    elif player_cards[-1] in ['A']:
         player_cards_value.append('11')
         player_A += 1
     else:
-        player_cards_value.append(player_cards[int(hit_count) + 1])
+        player_cards_value.append(player_cards[-1])
 
-    player_total = int(player_total) + int(player_cards_value[int(hit_count) + 1])
+    player_total = int(player_total) + int(player_cards_value[-1])
 
     if player_total > 21:
-            checkA_player()    
+            checkA_player()   
     
     
-    
-    print("Your cards are: ", end='', flush=True)
-    time.sleep(0.5)
+    if player_total <= 21 and game_status == 1:
+        print("Your cards are: ", end='', flush=True)
+        time.sleep(0.5)
 
-    
-    # loop for hit count + 2 to display all player 
-    # cards use variable a so we display from 0 till n
-    a = 0
-    for cards in player_cards:
-        print(str(cards), " ", end="", flush=True)
-        a = a + 1
-    print("                  total: ",str(player_total),flush=True) 
-    time.sleep(0.5)
+        
+        # loop for hit count + 2 to display all player 
+        # cards use variable a so we display from 0 till n
+        a = 0
+        for cards in player_cards:
+            print(str(cards), " ", end="", flush=True)
+            a = a + 1
+        print("                  total: ",str(player_total),flush=True) 
+        time.sleep(0.5)
 
-    print("Dealer's cards are: # ",str(dealer_cards[1]) , end="", flush=True) 
-    time.sleep(0.5)
+        print("Dealer's cards are: # ",str(dealer_cards[1]) , end="", flush=True) 
+        time.sleep(0.5)
 
 
-    print()    
+    print() 
+      
 
 def stay():
     global player_total
     global dealer_total
-    global dealer_draw_count
     global dealer_A
 
     #keep doing this untill dealer total is bigger then 17 or the players total
-    while player_total > dealer_total or dealer_total < 17:
+    while dealer_total < 17:
         
-        dealer_draw_count += 1
         dealer_cards.append(random.choice(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']))
         
-        if dealer_cards[int(dealer_draw_count) + 1] in ['K', 'Q', 'J']: #if King Queen or Jack
+        if dealer_cards[-1] in ['K', 'Q', 'J']: #if King Queen or Jack
             dealer_cards_value.append('10')
-        elif dealer_cards[int(dealer_draw_count) + 1] in ['A']: #if Ace
+        elif dealer_cards[-1] in ['A']: #if Ace
             dealer_cards_value.append('11')
             dealer_A += 1
         else:
-            dealer_cards_value.append(dealer_cards[int(dealer_draw_count) + 1]) #if normal card
+            dealer_cards_value.append(dealer_cards[-1]) #if normal card
 
-        dealer_total += int(dealer_cards_value[int(dealer_draw_count) + 1]) #add the new card value to the total
+        dealer_total += int(dealer_cards_value[-1]) #add the new card value to the total
         
         if dealer_total > 21: #we check for ace if not bust it continues
             checkA_dealer()
     
 
     #if it passed the loop then it is either bigger then 17 or bigger then players total
-    
+    if dealer_total == player_total:
+        draw()
+        return
+
     if dealer_total > player_total:
         loss()
+        return
 
     if dealer_total < player_total:
         win()
+        return
     
 
 
@@ -342,6 +360,10 @@ def DealCards():
     global dealer_A
     global player_total
     global dealer_total
+    global game_status
+    global result
+
+    game_status = 1
 
     # Deal two cards to player and dealer
     player_cards.append(random.choice(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']))
@@ -399,24 +421,37 @@ def DealCards():
     print("Dealer's cards are: # " , str(dealer_cards[1]))
     time.sleep(0.5)
 
+    if player_total==21 and dealer_total==21:
+        result = "BJD"
+
     # check for blackjack
     if player_total == 21:
-        blackjack_win()
+        result = "BJW"   
+    elif dealer_total == 21:
+        result = "BJL"
 
-    if dealer_total == 21:
-        blackjack_loss()
+
     
-    askhitstay()
 
 
 # test() jumpstarts the program so you dont waste time
 def quickstart():
-    DealCards()
+    while True:
+        DealCards()
+        if result == "BJW":
+            blackjack_win()
+        elif result == "BJL":
+            blackjack_loss()    
+        else:
+            while game_status == 1:
+                askhitstay()
+
+        anotherround()  
 
 
 
 
-quickstart()
+main()
 
     
 
